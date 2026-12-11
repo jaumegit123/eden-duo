@@ -2149,8 +2149,8 @@ bool Image::UploadSwizzledFromBuffer(VkBuffer buffer, VkDeviceSize offset) {
     const VkImageAspectFlags vk_aspect_mask = aspect_mask;
     const bool was_initialized = std::exchange(initialized, true);
     scheduler->Record([linear_buffer, vk_image, vk_aspect_mask, was_initialized,
-                       copies = std::move(copies)](vk::CommandBuffer cmdbuf) {
-        CopyBufferToImage(cmdbuf, linear_buffer, vk_image, vk_aspect_mask, was_initialized, copies);
+                       copies_ = std::move(copies)](vk::CommandBuffer cmdbuf) {
+        CopyBufferToImage(cmdbuf, linear_buffer, vk_image, vk_aspect_mask, was_initialized, copies_);
     });
     return true;
 }

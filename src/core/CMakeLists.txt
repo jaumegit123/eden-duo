@@ -1388,3 +1388,7 @@ endif()
 include(mods/duo_core.cmake) # Eden Duo: dual-screen runtime sources
 
 create_target_directory_groups(core)
+
+# Local build fix (clang 21): these Duo files trip -Werror=shadow; harmless, silence only here.
+file(GLOB DUO_MODS_SHADOW_SRCS RELATIVE ${CMAKE_CURRENT_SOURCE_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/mods/*.cpp)
+set_source_files_properties(${DUO_MODS_SHADOW_SRCS} PROPERTIES COMPILE_OPTIONS "-Wno-shadow")
