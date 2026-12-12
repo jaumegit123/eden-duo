@@ -470,6 +470,8 @@ void DrawLabel(const WidgetDrawContext& ctx) {
         if ((widget.bg >> 24) != 0) {
             if (widget.pill) {
                 canvas.Pill(x, y, ctx.rw, ctx.rh, 0, widget.bg, widget.bg);
+            } else if (widget.bg_radius > 0) {
+                canvas.RoundRect(x, y, ctx.rw, ctx.rh, widget.bg_radius, widget.bg);
             } else {
                 canvas.FillRect(x, y, ctx.rw, ctx.rh, widget.bg);
             }

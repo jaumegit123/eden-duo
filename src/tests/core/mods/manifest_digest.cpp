@@ -593,6 +593,8 @@ std::string R(const Widget& o) {
     F(outline_copy);
     F(auto_w);
     F(auto_box);
+    F(bg_radius);
+    F(pad_lead);
     F(group);
     F(group_sep);
     F(rotate);
@@ -1290,7 +1292,7 @@ void CheckLayouts() {
     const Size sizes[] = {
         {"Manifest", sizeof(Manifest), 2488}, // runtime 25: canvas_alt_w/_h/_when
         {"Page", sizeof(Page), 160},
-        {"Widget", sizeof(Widget), 2376}, // runtime 25: rect_alt, wrap_width_alt, src_hold
+        {"Widget", sizeof(Widget), 2392}, // auto_w label bg_radius, pad_lead
         {"ChartSpec", sizeof(ChartSpec), 64},
         {"ViewDefaultBinds", sizeof(ViewDefaultBinds), 128},
         {"ScrollRegion", sizeof(ScrollRegion), 392}, // runtime 25: rect_alt

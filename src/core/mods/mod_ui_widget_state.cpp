@@ -197,8 +197,8 @@ std::array<s32, 4> WidgetTextBounds(const Widget& widget, s32 x, s32 y, s32 rw, 
             // The text's box widened by the padding (and a button's inset and border), and the
             // declared w as a minimum width on either side of the anchor.
             const s32 pad = std::max(0, widget.pad);
-            const s32 grow_x =
-                pad + std::max(0, widget.text_inset) + std::max(0, widget.border) + 2;
+            const s32 grow_x = pad + std::max(0, widget.text_inset) +
+                               std::max(0, widget.border) + std::max(0, widget.pad_lead) + 2;
             const s32 grow_y = pad + std::max(0, widget.border) + 1;
             if (b[2] > 0 && b[3] > 0) {
                 b = {b[0] - grow_x, b[1] - grow_y, b[2] + 2 * grow_x, b[3] + 2 * grow_y};

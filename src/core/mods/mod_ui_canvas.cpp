@@ -104,6 +104,48 @@ void Canvas::Pill(s32 x, s32 y, s32 rw, s32 rh, s32 t, u32 fill, u32 frame) {
     }
 }
 
+void Canvas::RoundRect(s32 x, s32 y, s32 rw, s32 rh, s32 radius, u32 fill) {
+    if (rw <= 0 || rh <= 0) {
+        return;
+    }
+    const float r = std::min(static_cast<float>(radius), static_cast<float>(std::min(rw, rh)) * 0.5f);
+    if (r < 0.5f) {
+        FillRect(x, y, rw, rh, fill);
+        return;
+    }
+    const u32 color = ApplyDrawOpacity(fill);
+    const u32 alpha = color >> 24;
+    if (alpha == 0) {
+        return;
+    }
+    // Signed distance to the rounded rect (the inner rect grown by r); a pixel's coverage is
+    // 0.5 - d clamped to 0..1, so the corners' edges are smooth.
+    const float ax = static_cast<float>(x) + r, bx = static_cast<float>(x + rw) - r;
+    const float ay = static_cast<float>(y) + r, by = static_cast<float>(y + rh) - r;
+    const s32 x0 = std::max(clip_x0, x), y0 = std::max(clip_y0, y);
+    const s32 x1 = std::min<s32>(clip_x1, x + rw);
+    const s32 y1 = std::min<s32>(clip_y1, y + rh);
+    for (s32 py = y0; py < y1; ++py) {
+        u32* row = pixels.data() + static_cast<size_t>(py) * w;
+        const float fy = static_cast<float>(py) + 0.5f;
+        const float dy = fy - std::clamp(fy, ay, by);
+        for (s32 px = x0; px < x1; ++px) {
+            const float fx = static_cast<float>(px) + 0.5f;
+            const float dx = fx - std::clamp(fx, ax, bx);
+            if (dx == 0.0f && dy == 0.0f) {
+                row[px] = Blend(row[px], color);
+                continue;
+            }
+            const float cover = std::clamp(0.5f + r - std::sqrt(dx * dx + dy * dy), 0.0f, 1.0f);
+            if (cover <= 0.0f) {
+                continue;
+            }
+            const u32 a = static_cast<u32>(static_cast<float>(alpha) * cover + 0.5f);
+            row[px] = Blend(row[px], (a << 24) | (color & 0xFFFFFF));
+        }
+    }
+}
+
 void Canvas::FrameRect(s32 x, s32 y, s32 rw, s32 rh, s32 t, u32 argb) {
     FillRect(x, y, rw, t, argb);
     FillRect(x, y + rh - t, rw, t, argb);

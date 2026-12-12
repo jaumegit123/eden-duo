@@ -383,16 +383,21 @@ std::array<s32, 4> AutoWidthBox(const Widget& widget, const std::array<s32, 4>& 
         const s32 x = widget.align == 1 ? rect[0] + rect[2] / 2 - width / 2 : rect[0];
         return {x, rect[1], width, rect[3]};
     }
-    const s32 width = std::max(rect[2], text_w + 2 * pad);
-    const s32 x = widget.align == 2   ? rect[0] + pad - width
+    // pad_lead widens the box on the text's anchor side only (none for centred text)
+    const s32 lead = widget.align == 1 ? 0 : std::max(0, widget.pad_lead);
+    const s32 width = std::max(rect[2], text_w + 2 * pad + lead);
+    const s32 x = widget.align == 2   ? rect[0] + pad + lead - width
                   : widget.align == 1 ? rect[0] - width / 2
-                                      : rect[0] - pad;
+                                      : rect[0] - pad - lead;
     return {x, rect[1] - pad, width, std::max(rect[3], text_h) + 2 * pad};
 }
 
 std::array<s32, 2> AutoBoxTextAnchor(const Widget& widget, s32 x, s32 y, s32 rw) {
     const s32 pad = std::max(0, widget.pad);
-    const s32 tx = widget.align == 2 ? x + rw - pad : widget.align == 1 ? x + rw / 2 : x + pad;
+    const s32 lead = widget.align == 1 ? 0 : std::max(0, widget.pad_lead);
+    const s32 tx = widget.align == 2   ? x + rw - pad - lead
+                   : widget.align == 1 ? x + rw / 2
+                                       : x + pad + lead;
     return {tx, y + pad};
 }
 

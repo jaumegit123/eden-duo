@@ -541,6 +541,12 @@ struct Widget {
     bool auto_w{false};
     /// Set by ExpandWidgets on an auto_w widget whose rect is now its measured box (never parsed).
     bool auto_box{false};
+    /// Label ("bg_radius"): an auto_w box's `bg` as a rounded rect with this corner radius in px,
+    /// anti-aliased (0 = square corners; `pill` wins).
+    s32 bg_radius{0};
+    /// Label ("pad_lead"): px an auto_w box adds on its text's anchor side, beyond `pad` (left of
+    /// a left-aligned text, right of a right-aligned one): room for an icon drawn there.
+    s32 pad_lead{0};
     /// Value ("group"): thousands separators in the number(s) shown ("12,345"); `group_sep` is
     /// the separator (default ",").
     bool group{false};

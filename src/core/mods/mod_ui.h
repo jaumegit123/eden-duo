@@ -115,6 +115,8 @@ public:
     void ClearRect(s32 x, s32 y, s32 w, s32 h, u32 argb = 0);
     /// A capsule (pill): `fill` inside, a `thickness`-px `frame` ring along the edge.
     void Pill(s32 x, s32 y, s32 w, s32 h, s32 thickness, u32 fill, u32 frame);
+    /// A rect with `radius`-px round corners (at most half its shorter side), anti-aliased.
+    void RoundRect(s32 x, s32 y, s32 w, s32 h, s32 radius, u32 fill);
     void FrameRect(s32 x, s32 y, s32 w, s32 h, s32 thickness, u32 argb);
     void DrawText(s32 x, s32 y, std::string_view text, s32 scale, u32 argb);
     /// Width DrawText would cover, in the current font (or the built-in one), so a caller can

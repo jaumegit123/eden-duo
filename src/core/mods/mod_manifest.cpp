@@ -1928,6 +1928,10 @@ void ParseManifestJson(const nlohmann::json& json, Manifest& manifest) {
                         return w.contains(key) && w.at(key).is_boolean() && w.at(key).get<bool>();
                     };
                     widget.auto_w = r17_flag("auto_w");
+                    // auto_w Label boxes: rounded corners and room for an icon beside the text
+                    // (absent: square, symmetric -- unchanged)
+                    widget.bg_radius = std::clamp(static_cast<s32>(w.value("bg_radius", 0)), 0, 4096);
+                    widget.pad_lead = std::clamp(static_cast<s32>(w.value("pad_lead", 0)), 0, 4096);
                     widget.fit_text = r17_flag("fit_text");
                     widget.text_min_scale =
                         std::clamp(static_cast<s32>(w.value("text_min_scale", 1)), 1, 128);
