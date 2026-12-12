@@ -235,6 +235,11 @@ namespace Core::Mods {
 ///          the keys on text and maps and truncate the index.
 ///   27     Image "preload": true asks for a hidden widget's picture (anim group closed,
 ///          hide_bind, need_bind) while its page is shown, without drawing it.
+///   27     Text scale: "scale_bind" (x1000, 1000 = 1x, clamped 0..16x) and "pivot" on a label,
+///          value or button caption (Canvas::SetTextZoom: every glyph rect, outline offset, rise,
+///          inline icon and built-in font cell is scaled about the pivot, the atlas sampled at
+///          the zoomed size; default pivot = the middle of the drawn text). Older runtimes draw
+///          the text at its normal size.
 inline constexpr u32 DualScreenRuntimeVersion = 27;
 
 /// Regions a redraw-worker job painted into its canvas but did not publish because it went stale
