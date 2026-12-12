@@ -35,6 +35,7 @@ target_sources(tests PRIVATE
     core/mods/redraw_log.cpp
     core/mods/runtime27_preload.cpp
     core/mods/runtime27_text_scale.cpp
+    core/mods/runtime27_restart_module.cpp
     core/mods/runtime16_image.cpp
     core/mods/text_markup.cpp
     core/mods/text_slant.cpp

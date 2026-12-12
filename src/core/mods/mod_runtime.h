@@ -71,6 +71,7 @@
 #include "core/mods/mod_nav.h"
 #include "core/mods/mod_persist.h"
 #include "core/mods/mod_redraw_log.h"
+#include "core/mods/mod_restart.h"
 #include "core/mods/mod_sources.h"
 #include "core/mods/mod_texture_readback.h"
 #include "core/mods/mod_types.h"
@@ -240,6 +241,14 @@ namespace Core::Mods {
 ///          inline icon and built-in font cell is scaled about the pivot, the atlas sampled at
 ///          the zoomed size; default pivot = the middle of the drawn text). Older runtimes draw
 ///          the text at its normal size.
+///   27     restart_module action: an error page's button ("Try again") sets a pending flag; the
+///          next tick clears module_error, initialises the native module again, re-arms the
+///          "module_error" page bind and leaves the error page (back to the page the bind came
+///          from, else the start page) only when the module really started again; a restart that
+///          fails again stays on the error page with the new message. A module font that was
+///          never decoded (the module failed at boot) is decoded after a good restart. At most
+///          one restart per 60 ticks. Older runtimes drop
+///          the unknown action kind, so the package declares "min_runtime": 27.
 inline constexpr u32 DualScreenRuntimeVersion = 27;
 
 /// Regions a redraw-worker job painted into its canvas but did not publish because it went stale
@@ -1382,6 +1391,10 @@ private:
         bool pending_equal{false};
     };
     std::vector<PageBindState> page_bind_state;
+    /// Runtime 27: the "restart_module" action's pending flag, repeat guard and the page the
+    /// "module_error" bind left (mod_restart.h). PollModuleRestart runs it at the top of a tick.
+    ModuleRestart::State module_restart;
+    void PollModuleRestart(StateSnapshot& snapshot); // mod_module_host.cpp
     /// Evaluates every manifest.page_binds entry once this tick's snapshot (points, derived,
     /// flags, interaction state) is complete: arms, edge-detects, and fires the matching branch's
     /// page switch (as RunAction would for a tapped `page` action, with no tap origin) -- deferred
