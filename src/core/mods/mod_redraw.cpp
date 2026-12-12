@@ -1525,7 +1525,11 @@ bool ModRuntime::RenderPageTo(const Page& page, const StateSnapshot& snapshot, A
         RenderDebugPage(canvas, manifest, snapshot);
         return true;
     }
-    return RenderPage(
+    // Runtime 27: a draw of the whole canvas (no dirty clip) shows every visible picture; note when
+    // it started so a preload may evict what it did not draw (module_full_draw_tick).
+    const u64 draw_started = tick_count;
+    const bool whole = extras == nullptr || extras->clip[2] <= 0 || extras->clip[3] <= 0;
+    const bool drawn = RenderPage(
         canvas, manifest, page, snapshot, [this](const std::string& src) { return GetImage(src); },
         GetViewState(), &map_follow_state,
         [this](const std::string& area, float wx, float wy) { MarkVisitedAt(area, wx, wy); },
@@ -1540,6 +1544,10 @@ bool ModRuntime::RenderPageTo(const Page& page, const StateSnapshot& snapshot, A
         // synchronous carve-out (page transitions, GPU_COMPOSITE), which can run concurrently with
         // the redraw worker's own RenderPage call, so this needs to be real, not a formality.
         &map_state_mutex, &image_fallback_state);
+    if (drawn && whole) {
+        NoteFullDraw(draw_started);
+    }
+    return drawn;
 }
 
 // -------------------------------------------------------------------------------------------------
@@ -1887,6 +1895,7 @@ void ModRuntime::RunRedrawJob(RedrawJob& job) {
         memo.maps.clear();
     }
     const u64 serial_start = CurrentRenderSerial();
+    const u64 draw_started = tick_count; // runtime 27: see module_full_draw_tick
     const auto refreshed = [&](const MapDrawRecord* r) {
         return r != nullptr && r->render_serial > serial_start;
     };
@@ -2107,6 +2116,9 @@ void ModRuntime::RunRedrawJob(RedrawJob& job) {
         job.extras.clip = RectsBox(job.extras.clips);
     }
     render_snapshot = nullptr;
+    if (ok && !job.partial) {
+        NoteFullDraw(draw_started); // a complete draw: every visible picture was used since
+    }
     // What worker_canvas now holds of each candidate map.
     for (const auto& cand : job.extras.maps) {
         const MapDrawRecord* const r = FindRecord(worker_map_draw_records, cand.index);
@@ -2628,7 +2640,7 @@ LandedImageRepaint AttributeLandedImages(const std::vector<const Widget*>& widge
             continue;
         }
         const Widget& w = *wp;
-        // The same key DrawImage asks for (empty_src, then the resolved source).
+        // The same key DrawImage (empty_src, then the resolved source) and the preload ask use.
         const s64 value = w.bind.empty() ? 0 : snapshot.GetInt(w.bind);
         std::string formatted;
         const std::string* const source =
@@ -2643,7 +2655,8 @@ LandedImageRepaint AttributeLandedImages(const std::vector<const Widget*>& widge
                 named[k] = true;
             }
         }
-        // Visibility exactly as RenderPage decides it: a hidden widget repaints nothing.
+        // Visibility exactly as RenderPage decides it: a hidden widget (a preload) repaints
+        // nothing.
         const RenderAnimGroup* const group =
             extras != nullptr && w.anim ? extras->Find(w.anim->key) : nullptr;
         const bool hidden = group != nullptr
@@ -2773,9 +2786,9 @@ std::array<s32, 4> ModRuntime::BuildRenderExtras(const StateSnapshot& snapshot,
     }
     // Module pictures that landed since the last publish and only Image widgets asked for
     // (DrainModuleImages). Repaint the visible Image widgets drawing them (at this frame's group
-    // offsets, computed above) instead of the whole page; a key only hidden widgets name repaints
-    // nothing. A key no Image widget of this page names, a page change or the force-full kill
-    // switch keeps the whole-page repaint (as a non-Image landing does).
+    // offsets, computed above) instead of the whole page; a key only a hidden preload widget
+    // names repaints nothing. A key no Image widget of this page names, a page change or the
+    // force-full kill switch keeps the whole-page repaint (as a non-Image landing does).
     if (!module_landed_keys.empty()) {
         bool attributed = false;
         if (!force_full_redraw && current_page < manifest.pages.size() && target_w > 0 &&
