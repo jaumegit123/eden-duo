@@ -226,6 +226,12 @@ namespace Core::Mods {
 ///          form of a bind that an ease / pulse publishes (sub-unit fill steps), and a moving
 ///          ease / pulse keeps the page republishing at anim_hz. Older runtimes read the keys as
 ///          an empty terms entry (publishes 0).
+///   27     Text colour bind and map tint: "tint" / "tint_bind" / "tint_colors" also colour a
+///          label / value / button caption (replacing "color"; colour markup spans still win) and
+///          tint a map's base picture (markers, labels, pins and overlays are not tinted);
+///          "tint_blend": true on any widget with "tint_colors" blends a fractional bound value
+///          between the two neighbouring colours per channel (alpha too). Older runtimes ignore
+///          the keys on text and maps and truncate the index.
 inline constexpr u32 DualScreenRuntimeVersion = 27;
 
 /// Regions a redraw-worker job painted into its canvas but did not publish because it went stale
